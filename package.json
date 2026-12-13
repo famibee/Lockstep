@@ -1,0 +1,16 @@
+{
+  "name": "lockstep",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "famibee",
+  "scripts": {
+    "winSync": "git fetch origin && git reset --mixed origin/main",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:mac-universal": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri build --target universal-apple-darwin",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

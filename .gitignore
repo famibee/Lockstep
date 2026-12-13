@@ -1,0 +1,8 @@
+node_modules
+.DS_Store
+*.dmg
+.DS_Store
+.stfolder
+.stignore
+/docs/CLAUDE.private.md
+/docs/TODO.private.md
