@@ -168,7 +168,7 @@ async function startClient(host) {
     conn.classList.toggle("error", state === "retrying");
     conn.textContent =
       state === "connected"
-        ? `${host} に接続中`
+        ? `${host} に接続済み`
         : state === "connecting"
           ? `${host} に接続しています…`
           : `${host} に接続できません。${seconds} 秒後に再試行します`;
