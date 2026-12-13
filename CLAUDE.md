@@ -11,6 +11,8 @@ Windows 向けのビルドは Windows 上でする（クロスコンパイルは
 
 ## 開発時の注意
 
+- **版の管理とリリースは release-please**（`release-please-config.json`）。`feat`・`fix` のコミットの1行目がリリースノートに載る。
+  版（`package.json`・`tauri.conf.json`）と `CHANGELOG.md` は、手で書き換えない。
 - **Rust は rustup 版を使う**。PATH では Homebrew 版が先に来る。Windows 向け型検査は `PATH="$HOME/.cargo/bin:$PATH"` を付ける（`build:mac-universal` はスクリプト内で指定済み）。
   Windows 向け型検査は `llvm-rc`（`/usr/local/Cellar/llvm/<版>/bin`）も PATH に要る。
 - **`CARGO_TARGET_DIR` に相対パスを渡さない**。Tauri は `src-tauri/` で cargo を動かすので `src-tauri/src-tauri/target/` ができる（gitignore の対象外になる）。

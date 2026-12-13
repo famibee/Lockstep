@@ -2,6 +2,22 @@
 
 複数の機器（macOS / Windows 11）で同じノベルゲームを動かし、親機の1操作を全機器へ同時に入れて、一手ずつ画面を見比べるための治具。
 
+## ダウンロード
+
+**[最新版をダウンロード](https://github.com/famibee/Lockstep/releases/latest)**
+
+| お使いの機器 | ファイル |
+|---|---|
+| mac（Apple Silicon / Intel 両対応） | `Lockstep_<版>_universal.dmg` |
+| Windows | `Lockstep_<版>_x64-setup.exe` |
+
+Apple の公証や Windows のコード署名（いずれも有料）を受けていないため、初回だけ警告が出る。
+
+- **mac**: dmg を開いて「Applications」へドラッグする。開くと「開いていません」と出るので「完了」を押し、
+  「システム設定」→「プライバシーとセキュリティ」の下の方にある「このまま開く」を押す。
+- **Windows**: ブラウザがダウンロードを止めた場合は「保存」（保持）する。setup.exe を実行して青い画面が出たら、
+  「詳細情報」→「実行」を押す。
+
 ## 使い方
 
 1. 全機器でゲームと Lockstep を起動する。
@@ -37,6 +53,16 @@ npm run build:mac-universal                                # Intel / Apple Silic
 ```
 
 フロントは `ui/` の静的ファイルで、ビルド工程はない。Windows 版は Windows 上でビルドする。
+
+## リリース
+
+GitHub Actions でビルドする。版の管理は release-please。
+
+1. `main` に `feat`・`fix` のコミットを push すると、版を上げるリリース PR が作られる（以後の push で更新される）。
+2. 出したいときに、その PR をレビューで承認（Approve）する。持ち主の承認なら、自動でマージされる。
+3. Windows と mac でビルドして、dmg と setup.exe を置いた Release が公開される。
+
+準備として、GitHub App をリポジトリに入れ、Actions の変数 `RELEASE_APP_CLIENT_ID` と secret `RELEASE_APP_PRIVATE_KEY` を登録する。
 
 ## 知っておくこと
 
