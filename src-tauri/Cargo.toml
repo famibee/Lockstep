@@ -11,7 +11,8 @@ license = "MIT"
 
 [lib]
 name = "lockstep_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# デスクトップ専用なので rlib だけ。staticlib・cdylib（モバイル向け）を足すと、コンパイルとリンクがその分増える
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -42,8 +43,9 @@ windows = { version = "0.62", features = [
 ] }
 
 [profile.release]
-codegen-units = 1
-lto = true
+# ビルド時間を優先して LTO は使わない（通信とファイル操作が中心で、実行速度の差は出にくい）
+codegen-units = 16
+lto = false
 opt-level = 3
 panic = "abort"
 strip = true
