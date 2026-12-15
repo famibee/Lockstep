@@ -7,6 +7,8 @@ let target = null;
 let sent = 0; // 親機が配った連番の最新
 let stats = { ok: 0, fail: 0, missed: 0, first_fail_seq: null }; // この機器の累積（数え直すまで保持）
 let wantedTarget = null; // 起動オプションで指定されたアプリ名
+let lastOp = ""; // 親機が最後に送った操作（「手」の右に出す）
+const KEY_LABEL = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Escape: "Esc" };
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -15,8 +17,9 @@ function el(tag, text, className) {
   return node;
 }
 
-function statsText(s) {
+function statsText(s, last = "") {
   let text = `成功 ${s.ok} 手`;
+  if (last) text += `（最後の操作: ${last}）`;
   if (s.fail) text += `・失敗 ${s.fail} 手（${s.first_fail_seq} 手目から）`;
   if (s.missed) text += `・取りこぼし ${s.missed} 手`;
   return text;
@@ -24,7 +27,7 @@ function statsText(s) {
 
 function showStatus(error) {
   const status = $("status");
-  let text = statsText(stats);
+  let text = statsText(stats, lastOp);
   if (error) text += ` — 直近: ${error}`;
   status.textContent = text;
   status.classList.toggle("error", stats.fail > 0 || stats.missed > 0);
@@ -76,12 +79,14 @@ function flashPad() {
 }
 
 async function sendClick(x, y, right) {
+  lastOp = right ? "右クリック" : "クリック";
   sent = await invoke("host_click", { x, y, right });
   flashPad();
   if (!target) showSent();
 }
 
-async function sendKey(code) {
+async function sendKey(code, via = "") {
+  lastOp = (KEY_LABEL[code] ?? code) + (via ? `（${via}）` : "");
   sent = await invoke("host_key", { code });
   flashPad();
   if (!target) showSent();
@@ -144,6 +149,7 @@ async function startHost(autosend) {
     sendKey(e.code).then(checkLag);
   });
   pad.focus();
+  startGamepad((code) => sendKey(code, "パッド").then(checkLag));
 
   if (autosend) {
     const steps = autosend.split(",");
