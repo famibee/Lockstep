@@ -4,6 +4,7 @@ mod net;
 mod platform;
 mod protocol;
 mod stats;
+mod update;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -224,6 +225,20 @@ fn handle_f9(app: &AppHandle) {
     }
 }
 
+/// 新しい版があれば返す（通知だけ。取得・実行はしない）。失敗したらErr
+#[tauri::command]
+async fn check_new_version(app: AppHandle) -> Result<Option<update::NewVersion>, String> {
+    let current = app.package_info().version.to_string();
+    tauri::async_runtime::spawn_blocking(move || update::check(&current))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn open_release_page() -> Result<(), String> {
+    update::open_release_page()
+}
+
 pub fn run() {
     let (jobs_tx, jobs_rx) = channel();
     tauri::Builder::default()
@@ -251,6 +266,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            check_new_version,
+            open_release_page,
             initial_config,
             check_permission,
             open_permission_settings,

@@ -220,3 +220,18 @@ for (const button of document.querySelectorAll("[data-role]")) {
 invoke("initial_config").then((config) => {
   if (config.role === "host" || config.role === "client") start(config.role, config);
 });
+
+// 新しい版の通知（通知だけ。取得・実行はしない。失敗しても黙って無視する）。
+// 親機と子機で版が違うと結果報告が黙って捨てられるので、全機器で更新する
+invoke("check_new_version")
+  .then((v) => {
+    if (!v) return;
+    const n = $("update-notice");
+    n.hidden = false;
+    n.textContent = `新しい版 ${v.latest}（今は ${v.current}）があります。親機・子機の全機器で更新してください。`;
+    const b = document.createElement("button");
+    b.textContent = "リリースページを開く";
+    b.onclick = () => invoke("open_release_page");
+    n.append(" ", b);
+  })
+  .catch((e) => console.warn("new version check failed", e));
