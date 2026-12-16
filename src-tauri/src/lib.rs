@@ -1,3 +1,5 @@
+#[cfg(target_os = "macos")]
+mod gamepad_macos;
 mod inject;
 mod local;
 mod net;
@@ -263,6 +265,8 @@ pub fn run() {
             // F9の登録はstart_host側（親機になったときだけ）で行う。ここでは登録しない。
             let handle = app.handle().clone();
             std::thread::spawn(move || run_injector(handle, jobs_rx));
+            #[cfg(target_os = "macos")]
+            gamepad_macos::spawn(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

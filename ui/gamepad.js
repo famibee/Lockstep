@@ -30,31 +30,45 @@ function padButtonToKey(index, mapping) {
 }
 
 // 立ち上がり（押した瞬間）だけ send を呼ぶ。押しっぱなしでは再送しない（親機のキー入力の e.repeat 除外と同じ）。
-// Lockstep が前面にない間（document.hasFocus() が偽）は何もしない
-function startGamepad(send) {
+// active が偽の間も状態は控える（裏で離したボタンが押されたままにならないように）
+function createPadReader(send) {
   const axisKey = new Map(); // パッド番号 → 直前のスティック方向
   const buttons = new Map(); // パッド番号 → 直前のボタン押下状態
 
+  return (index, axes, pressed, mapping, active) => {
+    const prevAxis = axisKey.get(index) ?? "";
+    const key = padAxisToKey(axes[0] ?? 0, axes[1] ?? 0, prevAxis ? PAD_EXIT_ZONE : PAD_DEAD_ZONE);
+    axisKey.set(index, key);
+    if (active && key && key !== prevAxis) send(key);
+
+    const prev = buttons.get(index) ?? [];
+    buttons.set(index, pressed);
+    pressed.forEach((down, i) => {
+      if (active && down && !prev[i]) send(padButtonToKey(i, mapping));
+    });
+  };
+}
+
+// Lockstep が前面にない間（document.hasFocus() が偽）は送らない。
+// mac は WKWebView が汎用パッドを出さないことがあるので、Rust が読んだ状態を "pad" イベントで受ける
+// （両方を読むと、WKWebView にも見えるパッドで二重に送る）
+function startGamepad(send) {
+  const read = createPadReader(send);
+  if (navigator.userAgent.includes("Mac")) {
+    window.__TAURI__.event.listen("pad", ({ payload: p }) =>
+      read(p.index, p.axes, p.buttons, "", document.hasFocus()),
+    );
+    return;
+  }
+
   function poll() {
     requestAnimationFrame(poll);
-    if (!document.hasFocus()) return;
+    const active = document.hasFocus();
     for (const gp of navigator.getGamepads()) {
-      if (!gp) continue;
-
-      const prevAxis = axisKey.get(gp.index) ?? "";
-      const key = padAxisToKey(gp.axes[0] ?? 0, gp.axes[1] ?? 0, prevAxis ? PAD_EXIT_ZONE : PAD_DEAD_ZONE);
-      axisKey.set(gp.index, key);
-      if (key && key !== prevAxis) send(key);
-
-      const prev = buttons.get(gp.index) ?? [];
-      const cur = gp.buttons.map((b) => b.pressed);
-      buttons.set(gp.index, cur);
-      cur.forEach((pressed, i) => {
-        if (pressed && !prev[i]) send(padButtonToKey(i, gp.mapping));
-      });
+      if (gp) read(gp.index, gp.axes, gp.buttons.map((b) => b.pressed), gp.mapping, active);
     }
   }
   requestAnimationFrame(poll);
 }
 
-if (typeof module !== "undefined") module.exports = { padAxisToKey, padButtonToKey };
+if (typeof module !== "undefined") module.exports = { padAxisToKey, padButtonToKey, createPadReader };
