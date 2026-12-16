@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/famibee/Lockstep/compare/0.2.0...0.2.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ui:** mac でゲームパッドが利かないのを直す ([1ac6fdf](https://github.com/famibee/Lockstep/commit/1ac6fdf8c5e00faaeb8b69601b4fa96824f94f7f))
+
 ## [0.2.0](https://github.com/famibee/Lockstep/compare/0.1.1...0.2.0) (2026-12-15)
 
 
