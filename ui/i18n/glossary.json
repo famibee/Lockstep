@@ -1,0 +1,235 @@
+{
+  "_about": "画面の訳の用語集。訳を足す・直すときは、まずここを見て同じ語は同じ訳にする。訳は AI の下書きで、母語話者の確認はまだ（修正は issue・PR で受ける）。Firefox の翻訳済みファイル（mozilla-l10n/firefox-l10n、MPL-2.0）の同じ意味の語と、2026-12-19 に照合した。照合だけで、訳文は写していない。",
+  "terms": [
+    {
+      "ja": "親機",
+      "tr": {
+        "en": "Host",
+        "es": "Anfitrión",
+        "zh-CN": "主机",
+        "zh-TW": "主機",
+        "ar": "المضيف",
+        "hi": "होस्ट",
+        "ko": "호스트",
+        "fr": "Hôte",
+        "pt-BR": "Anfitrião"
+      },
+      "note": "操作を配る側の機器。「主機」ではなく、操作を持つ側であることが伝わる語にする。"
+    },
+    {
+      "ja": "子機",
+      "tr": {
+        "en": "Client",
+        "es": "Cliente",
+        "zh-CN": "从机",
+        "zh-TW": "從機",
+        "ar": "العميل",
+        "hi": "क्लाइंट",
+        "ko": "클라이언트",
+        "fr": "Client",
+        "pt-BR": "Cliente"
+      },
+      "note": "親機の操作を受けて動く機器。台数は「{n} 台」（数詞は言語ごとに自然な形。英語・スペイン語などは数字のみ）。"
+    },
+    {
+      "ja": "手",
+      "tr": {
+        "en": "—",
+        "es": "—",
+        "zh-CN": "步",
+        "zh-TW": "步",
+        "ar": "—",
+        "hi": "—",
+        "ko": "수",
+        "fr": "—",
+        "pt-BR": "—"
+      },
+      "note": "1 回のクリックまたはキーの操作。ゲームを「一手ずつ」進める単位。成功・失敗・取りこぼしの数え方に使う。 英語・スペイン語・フランス語・ポルトガル語・アラビア語・ヒンディー語は、名詞を付けず数と状態語（成功・失敗など）だけで書く（辞書の status.* 参照）。中国語は「步」、韓国語は「수」。"
+    },
+    {
+      "ja": "取りこぼし",
+      "tr": {
+        "en": "missed",
+        "es": "perdidas",
+        "zh-CN": "漏收",
+        "zh-TW": "漏收",
+        "ar": "فات",
+        "hi": "छूटे",
+        "ko": "누락",
+        "fr": "manqués",
+        "pt-BR": "perdidas"
+      },
+      "note": "通信の欠落で、親機が配った操作を子機が受け取れなかった数。「失敗」（受け取ったが適用できなかった）と区別する。"
+    },
+    {
+      "ja": "接続",
+      "tr": {
+        "en": "Connect",
+        "es": "Conectar",
+        "zh-CN": "连接",
+        "zh-TW": "連線",
+        "ar": "اتصال",
+        "hi": "कनेक्ट करें",
+        "ko": "연결",
+        "fr": "Se connecter",
+        "pt-BR": "Conectar"
+      },
+      "firefox": "Firefox は「connection」を zh-TW 連線・zh-CN 连接・ko 연결・fr Connexion・pt Conexão と訳す（確認済み）",
+      "note": "子機が親機へつなぐ。ボタンと状態文で同じ語にする。"
+    },
+    {
+      "ja": "更新（一覧）",
+      "tr": {
+        "en": "Refresh",
+        "es": "Actualizar",
+        "zh-CN": "刷新",
+        "zh-TW": "重新整理",
+        "ar": "تحديث",
+        "hi": "रीफ़्रेश",
+        "ko": "새로 고침",
+        "fr": "Actualiser",
+        "pt-BR": "Atualizar"
+      },
+      "firefox": "Firefox の reload/refresh: ko 새로 고침・fr Actualiser・zh-CN 刷新/重新加载・zh-TW 重新載入（ページ再読込）。一覧の取り直しは Refresh 系を選んだ",
+      "note": "ウィンドウ一覧の取り直し。版の「更新（アップデート）」とは別の語義なので、Update ではなく Refresh 系。"
+    },
+    {
+      "ja": "新しい版（アップデート）",
+      "tr": {
+        "en": "Update / new version",
+        "es": "actualización / versión nueva",
+        "zh-CN": "更新 / 新版本",
+        "zh-TW": "更新 / 新版本",
+        "ar": "تحديث / إصدار جديد",
+        "hi": "अपडेट / नया संस्करण",
+        "ko": "업데이트 / 새 버전",
+        "fr": "mise à jour / nouvelle version",
+        "pt-BR": "atualização / nova versão"
+      },
+      "note": "新版の通知。一覧の「更新」とは別の語。"
+    },
+    {
+      "ja": "設定（システム設定）",
+      "tr": {
+        "en": "System Settings",
+        "es": "Ajustes del Sistema",
+        "zh-CN": "系统设置",
+        "zh-TW": "系統設定",
+        "ar": "إعدادات النظام",
+        "hi": "सिस्टम सेटिंग",
+        "ko": "시스템 설정",
+        "fr": "Réglages Système",
+        "pt-BR": "Ajustes do Sistema"
+      },
+      "firefox": "Firefox の「設定」: es Ajustes・fr Paramètres・pt Configurações・ko 설정・zh 设置/設定・ar الإعدادات・hi सेटिंग（確認済み）。OS の名称は Firefox でなく OS に合わせる",
+      "note": "OS の設定アプリ名。mac の名称に合わせる。"
+    },
+    {
+      "ja": "アクセシビリティ",
+      "tr": {
+        "en": "Accessibility",
+        "es": "Accesibilidad",
+        "zh-CN": "辅助功能",
+        "zh-TW": "輔助使用",
+        "ar": "تسهيلات الاستخدام",
+        "hi": "एक्सेसिबिलिटी",
+        "ko": "손쉬운 사용",
+        "fr": "Accessibilité",
+        "pt-BR": "Acessibilidade"
+      },
+      "firefox": "Firefox: es Accesibilidad・zh-CN 无障碍・zh-TW 輔助功能・ar الإتاحة・ko 접근성・fr Accessibilité・pt Acessibilidade。ar・zh-TW・ko は macOS の設定項目の表記（利用者が探す名前）を優先して Firefox と変えた。実機の macOS で要確認",
+      "note": "macOS の設定項目名。Firefox の訳（ar الإتاحة・zh-TW 輔助功能・ko 접근성）でなく、OS 側の表記に合わせる（利用者が設定画面で探す名前）。"
+    },
+    {
+      "ja": "ウィンドウ",
+      "tr": {
+        "en": "Window",
+        "es": "Ventana",
+        "zh-CN": "窗口",
+        "zh-TW": "視窗",
+        "ar": "النافذة",
+        "hi": "विंडो",
+        "ko": "창",
+        "fr": "Fenêtre",
+        "pt-BR": "Janela"
+      },
+      "note": "操作の対象になるゲームのウィンドウ。"
+    },
+    {
+      "ja": "対象（ウィンドウ）",
+      "tr": {
+        "en": "Target",
+        "es": "Destino",
+        "zh-CN": "目标",
+        "zh-TW": "目標",
+        "ar": "الهدف",
+        "hi": "लक्ष्य",
+        "ko": "대상",
+        "fr": "Cible",
+        "pt-BR": "Destino"
+      },
+      "note": "操作を入れる先。親機では未選択なら「操作専用」。"
+    },
+    {
+      "ja": "ゲームパッド",
+      "tr": {
+        "en": "Gamepad",
+        "es": "Mando",
+        "zh-CN": "手柄",
+        "zh-TW": "手把",
+        "ar": "وحدة تحكم",
+        "hi": "गेमपैड",
+        "ko": "게임패드",
+        "fr": "Manette",
+        "pt-BR": "Controle"
+      },
+      "note": "親機でゲームパッドの操作を全機器へ送る。"
+    },
+    {
+      "ja": "再試行",
+      "tr": {
+        "en": "Retry",
+        "es": "Reintentar",
+        "zh-CN": "重试",
+        "zh-TW": "重試",
+        "ar": "إعادة المحاولة",
+        "hi": "फिर कोशिश",
+        "ko": "다시 시도",
+        "fr": "Nouvel essai",
+        "pt-BR": "Nova tentativa"
+      },
+      "note": "接続失敗の自動再試行。"
+    },
+    {
+      "ja": "数え直す",
+      "tr": {
+        "en": "Reset count",
+        "es": "Reiniciar recuento",
+        "zh-CN": "重新计数",
+        "zh-TW": "重新計數",
+        "ar": "إعادة العدّ",
+        "hi": "गिनती फिर से शुरू करें",
+        "ko": "다시 세기",
+        "fr": "Remettre à zéro",
+        "pt-BR": "Zerar contagem"
+      },
+      "note": "集計と連番を 1 から数え直す。履歴の消去ではない。"
+    },
+    {
+      "ja": "言語",
+      "tr": {
+        "en": "Language",
+        "es": "Idioma",
+        "zh-CN": "语言",
+        "zh-TW": "語言",
+        "ar": "اللغة",
+        "hi": "भाषा",
+        "ko": "언어",
+        "fr": "Langue",
+        "pt-BR": "Idioma"
+      },
+      "firefox": "Firefox language-header: es Idioma・zh 语言/語言・ar اللّغات（複数形の見出し）・hi भाषा・ko 언어・fr Langue・pt Idioma（確認済み）",
+      "note": "言語切り替えのラベル。"
+    }
+  ]
+}

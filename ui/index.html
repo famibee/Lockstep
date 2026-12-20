@@ -8,49 +8,55 @@
 </head>
 <body>
 
+<div id="lang-bar">
+  <label for="lang" data-i18n="lang.label">言語</label>
+  <select id="lang"></select>
+</div>
+
 <p id="update-notice" class="notice" hidden></p>
 
 <section id="role">
   <h1>Lockstep</h1>
-  <p class="muted">複数の機器でゲームを一手ずつ同時に進めます。この機器の役割を選んでください。</p>
+  <p class="muted" data-i18n="role.intro"></p>
   <div class="roles">
-    <button data-role="host"><span class="icon" aria-hidden="true">🎮</span><b>親機</b><span>ここで操作し、全機器へ配る</span></button>
-    <button data-role="client"><span class="icon" aria-hidden="true">📡</span><b>子機</b><span>親機の操作を受けて動く</span></button>
+    <button data-role="host"><span class="icon" aria-hidden="true">🎮</span><b data-i18n="role.host"></b><span data-i18n="role.host_desc"></span></button>
+    <button data-role="client"><span class="icon" aria-hidden="true">📡</span><b data-i18n="role.client"></b><span data-i18n="role.client_desc"></span></button>
   </div>
 </section>
 
 <section id="main" hidden>
   <div id="permission" class="banner" hidden>
-    <span>他のアプリを操作するには「アクセシビリティ」の許可が必要です。</span>
-    <button id="perm-open">システム設定を開く</button>
-    <button id="perm-check">確認しなおす</button>
+    <span data-i18n="perm.text"></span>
+    <button id="perm-open" data-i18n="perm.open"></button>
+    <button id="perm-check" data-i18n="perm.check"></button>
   </div>
 
   <div id="host" hidden>
-    <p>子機に入力するアドレス: <b id="address" class="big">…</b></p>
+    <p><span data-i18n="host.address"></span> <b id="address" class="big" dir="auto">…</b></p>
     <div id="pad" tabindex="0">
-      <span>ここをクリック、またはキーを押すと全機器へ送ります</span>
+      <span data-i18n="host.pad"></span>
     </div>
-    <h2>子機 <span id="client-count" class="muted"></span> <button id="reset" class="small">数え直す</button></h2>
+    <h2><span data-i18n="host.clients"></span> <span id="client-count" class="muted"></span> <button id="reset" class="small" data-i18n="host.reset"></button></h2>
     <ul id="clients" class="list"></ul>
   </div>
 
   <div id="client" hidden>
     <form id="connect">
-      <label for="host-input">親機のアドレス</label>
-      <input id="host-input" placeholder="192.168.1.10" autocomplete="off" spellcheck="false">
-      <button>接続</button>
+      <label for="host-input" data-i18n="client.address"></label>
+      <input id="host-input" dir="ltr" placeholder="192.168.1.10" autocomplete="off" spellcheck="false">
+      <button data-i18n="client.connect"></button>
     </form>
-    <p id="conn" class="muted">未接続</p>
+    <p id="conn" class="muted" dir="auto"></p>
   </div>
 
-  <p id="status" class="status">適用済み 0 手</p>
+  <p id="status" class="status" dir="auto"></p>
 
-  <h2>操作するウィンドウ <button id="refresh" class="small">更新</button></h2>
+  <h2><span data-i18n="windows.title"></span> <button id="refresh" class="small" data-i18n="windows.refresh"></button></h2>
   <p id="target-hint" class="muted"></p>
   <ul id="windows" class="list"></ul>
 </section>
 
+<script src="i18n.js"></script>
 <script src="gamepad.js"></script>
 <script src="main.js"></script>
 </body>

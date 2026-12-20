@@ -1,5 +1,6 @@
 use enigo::{Coordinate, Direction, Enigo, Key, Keyboard, Mouse, Settings};
 
+use crate::inject::InjectError;
 use crate::protocol::MouseButton;
 
 /// 合成イベントの識別子。enigo既定の 100 は他アプリと衝突しうるため独自値にする。
@@ -10,14 +11,14 @@ pub struct Backend {
 }
 
 impl Backend {
-    pub fn new() -> Result<Self, String> {
+    pub fn new() -> Result<Self, InjectError> {
         let settings = Settings { windows_dw_extra_info: Some(EVENT_MARKER), ..Settings::default() };
-        let enigo = Enigo::new(&settings).map_err(|e| format!("入力注入を初期化できません: {e}"))?;
+        let enigo = Enigo::new(&settings).map_err(|e| InjectError::Init(Some(e.to_string())))?;
         Ok(Self { enigo })
     }
 
     /// カーソルを対象へ動かしてクリックし、元の位置へ戻す。
-    pub fn click(&mut self, x: i32, y: i32, button: MouseButton) -> Result<(), String> {
+    pub fn click(&mut self, x: i32, y: i32, button: MouseButton) -> Result<(), InjectError> {
         let original = self.enigo.location().ok();
         let button = match button {
             MouseButton::Left => enigo::Button::Left,
@@ -26,18 +27,18 @@ impl Backend {
         self.enigo
             .move_mouse(x, y, Coordinate::Abs)
             .and_then(|_| self.enigo.button(button, Direction::Click))
-            .map_err(|e| format!("クリックを注入できません: {e}"))?;
+            .map_err(|e| InjectError::Click(Some(e.to_string())))?;
         if let Some((ox, oy)) = original {
             let _ = self.enigo.move_mouse(ox, oy, Coordinate::Abs);
         }
         Ok(())
     }
 
-    pub fn tap(&mut self, code: &str) -> Result<(), String> {
-        let key = key(code).ok_or_else(|| format!("未対応のキーです: {code}"))?;
+    pub fn tap(&mut self, code: &str) -> Result<(), InjectError> {
+        let key = key(code).ok_or_else(|| InjectError::UnsupportedKey(code.to_string()))?;
         self.enigo
             .key(key, Direction::Click)
-            .map_err(|e| format!("キーを注入できません: {e}"))
+            .map_err(|e| InjectError::Key(Some(e.to_string())))
     }
 }
 

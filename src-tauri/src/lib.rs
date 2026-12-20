@@ -86,13 +86,14 @@ fn local_ipv4() -> Option<String> {
     }
 }
 
-/// 親機として待ち受けを始め、子機に入力してもらうアドレスを返す。
+/// 親機として待ち受けを始め、子機に入力してもらうアドレスを返す（分からなければ None）。
+/// 失敗は `{kind, port, detail}` の JSON 文字列で返し、文面は画面側の辞書で作る。
 #[tauri::command]
-async fn start_host(app: AppHandle, state: tauri::State<'_, AppState>) -> Result<String, String> {
+async fn start_host(app: AppHandle, state: tauri::State<'_, AppState>) -> Result<Option<String>, String> {
     if !state.is_host.swap(true, Ordering::SeqCst) {
         if let Err(e) = net::server::listen(app.clone(), state.host.clone()).await {
             state.is_host.store(false, Ordering::SeqCst);
-            return Err(format!("ポート {PORT} で待ち受けできません: {e}"));
+            return Err(json!({ "kind": "listen_failed", "port": PORT, "detail": e.to_string() }).to_string());
         }
         // F9は親機の間だけ奪う（子機では前面アプリがF9を使えるように残す）。他のアプリが
         // 既にF9を登録している場合は致命的エラーにせず諦める（2026-11-17・Win実機で発覚：
@@ -102,7 +103,7 @@ async fn start_host(app: AppHandle, state: tauri::State<'_, AppState>) -> Result
             eprintln!("F9のグローバル登録に失敗（他のアプリが使用中の可能性）: {e}");
         }
     }
-    Ok(local_ipv4().unwrap_or_else(|| "IPアドレス不明".into()))
+    Ok(local_ipv4())
 }
 
 fn host_send(state: &AppState, make: impl FnOnce(u32) -> ServerMsg) -> u32 {
@@ -208,8 +209,8 @@ fn run_injector(app: AppHandle, jobs: Receiver<ServerMsg>) {
                 let _ = window.set_focus();
             }
         }
-        let error = result.err().map(|e| e.to_string());
-        stats.record(seq, error.as_deref());
+        let error = result.err().map(|e| json!({ "kind": e.kind(), "detail": e.detail() }));
+        stats.record(seq, error.as_ref().map(|_| "error"));
         let _ = app.emit("applied", json!({ "seq": seq, "error": error, "stats": &stats }));
         if !is_host {
             send_status(&state, seq, &stats);

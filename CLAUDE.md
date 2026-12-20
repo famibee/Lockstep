@@ -15,6 +15,17 @@ Windows 向けのビルドは Windows 上でする（クロスコンパイルは
   版（`package.json`・`tauri.conf.json`）と `CHANGELOG.md` は、手で書き換えない。
 - **Rust は rustup 版を使う**。PATH では Homebrew 版が先に来る。Windows 向け型検査は `PATH="$HOME/.cargo/bin:$PATH"` を付ける（`build:mac-universal` はスクリプト内で指定済み）。
   Windows 向け型検査は `llvm-rc`（`/usr/local/Cellar/llvm/<版>/bin`）も PATH に要る。
+- **画面の文言は `ui/i18n/<言語>.json`**（日本語が基準。HTML は `data-i18n`、JS は `t('key', {引数})`）。文言を足したら全言語と `_context.json` に足し、`npm test` で抜けを検査する。
+  Rust は文言を持たず、失敗は種類＋事実（`{kind, detail}`）で返す。表示文は辞書の `err.<kind>`。言語の追加は `ui/i18n.js` の `LANGS` にも足す。
+  訳を足す・直すときは用語集 `ui/i18n/glossary.json` を見て、同じ語は同じ訳にする。
+  **画面の辞書を直したら `npm run review:csv` で対訳表（`docs/translation-review/`）を作り直す**（表は手で直さない。母語話者の修正は issue・PR で受ける方針）。
+- **mac のローカルネットワーク許可は、版を入れ替えると外れる（ad-hoc 署名のため）**。`signingIdentity: "-"` は版をまたぐ安定した designated requirement を持たず、
+  別アプリ扱いになる。許可ダイアログも出ず、一覧への手動追加が要る。実験（2026-12-20）: 自己署名証明書（キーチェーンアクセスの「コード署名」、
+  DR は `identifier … and certificate leaf = H"…"`）で署名すると、許可ダイアログが出て「許可」で一覧に入り、版を入れ替えても許可が引き継がれた（ユーザーが確認）。許可はバイナリではなく署名に紐づく。
+  配布先の利用者は自己署名の証明書を信頼できないので効かず、開発者だけが不便を忘れてしまうため、署名は ad-hoc のまま戻した。
+  本格的に直すなら Apple Developer ID（年 99 USD、Team ID が同じなら証明書を更新しても DR は変わらない見込み）。
+  `tccutil reset` ではローカルネットワークの許可を消せない。一覧の実体は `/Library/Preferences/com.apple.networkextension.plist`（`NEPathRule` の配列。許可なら `DenyMulticast=False`）で、
+  Chrome の更新で `code_sign_clone` の一時パスごとに増える。削った plist を作れたが、フルディスクアクセスを与えた sudo でも書き込みは拒否された（SIP）。設定画面は複数選択・`+`/`−` も効かない版があり、個別に消せない。
 - **`CARGO_TARGET_DIR` に相対パスを渡さない**。Tauri は `src-tauri/` で cargo を動かすので `src-tauri/src-tauri/target/` ができる（gitignore の対象外になる）。
 - **`ui/` の変更は自動反映されない**。`devUrl` を使わず `frontendDist` を埋め込んでいるため、`ui/` を編集したら `cargo build` をやり直す。
   JS だけ直してアプリを再起動しても古いコードのまま。
@@ -38,6 +49,9 @@ Windows 向けのビルドは Windows 上でする（クロスコンパイルは
   - 同日、ユーザー自身が Avast の除外に `src-tauri\target` を追加したあと、`cargo clean -p lockstep` → `cargo build`（debug）で
     ハッシュの変わった exe を起動すると、止まらず正常に動いた（1回のみ。除外なしの対照は未確認で、除外のおかげとは断言できない。
     リリースビルド・インストーラーの exe は未確認）。
+  - 開発時の別症状: 未知の exe は初回実行前に自動サンドボックスで評価されて保留される。`target\debug\build\…\build-script-build.exe` が対象になり、
+    `cargo test` が「アクセスが拒否されました (os error 5)」で止まる（コードの不具合ではない）。例外は `target\` の 1 フォルダで足りた。
+    ログは `C:\ProgramData\Avast Software\Avast\log\AvastSvc.log`。検証の出力先は `target\` 配下にしておくと `Temp` 全体を例外にせずに済む。
   - コード署名: SignPath Foundation（OSS 向け無料）は、第三者による言及など評判を求められ、個人開発では通りにくいため見送り。
     配布する exe の誤検知は、Avast へ申請できる。
 

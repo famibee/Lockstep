@@ -7,6 +7,7 @@ use core_graphics::event::{
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 use core_graphics::geometry::CGPoint;
 
+use crate::inject::InjectError;
 use crate::protocol::MouseButton;
 
 /// 押してから離すまでの間隔。短すぎると取りこぼすゲームがある
@@ -21,14 +22,14 @@ pub struct Backend {
 }
 
 impl Backend {
-    pub fn new() -> Result<Self, String> {
+    pub fn new() -> Result<Self, InjectError> {
         let source = CGEventSource::new(CGEventSourceStateID::CombinedSessionState)
-            .map_err(|_| "入力注入を初期化できません")?;
+            .map_err(|_| InjectError::Init(None))?;
         Ok(Self { source })
     }
 
     /// カーソルは動かさない。イベント自身が座標を持つので、対象には移動→押下→解放が届く。
-    pub fn click(&mut self, x: i32, y: i32, button: MouseButton) -> Result<(), String> {
+    pub fn click(&mut self, x: i32, y: i32, button: MouseButton) -> Result<(), InjectError> {
         let point = CGPoint::new(x as f64, y as f64);
         let (down, up, cg_button) = match button {
             MouseButton::Left => {
@@ -40,7 +41,7 @@ impl Backend {
         };
         for (kind, pause) in [(CGEventType::MouseMoved, HOLD), (down, HOLD), (up, Duration::ZERO)] {
             let event = CGEvent::new_mouse_event(self.source.clone(), kind, point, cg_button)
-                .map_err(|_| "クリックを注入できません")?;
+                .map_err(|_| InjectError::Click(None))?;
             if !matches!(kind, CGEventType::MouseMoved) {
                 event.set_integer_value_field(EventField::MOUSE_EVENT_CLICK_STATE, 1);
             }
@@ -50,11 +51,11 @@ impl Backend {
         Ok(())
     }
 
-    pub fn tap(&mut self, code: &str) -> Result<(), String> {
-        let (keycode, flags) = keycode(code).ok_or_else(|| format!("未対応のキーです: {code}"))?;
+    pub fn tap(&mut self, code: &str) -> Result<(), InjectError> {
+        let (keycode, flags) = keycode(code).ok_or_else(|| InjectError::UnsupportedKey(code.to_string()))?;
         for down in [true, false] {
             let event = CGEvent::new_keyboard_event(self.source.clone(), keycode, down)
-                .map_err(|_| "キーを注入できません")?;
+                .map_err(|_| InjectError::Key(None))?;
             event.set_flags(flags);
             event.post(TAP);
             if down {

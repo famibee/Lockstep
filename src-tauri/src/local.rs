@@ -1,8 +1,7 @@
-use std::fmt;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use crate::inject::Injector;
+use crate::inject::{InjectError, Injector};
 use crate::platform::{self, WindowInfo};
 use crate::protocol::ServerMsg;
 
@@ -18,16 +17,25 @@ pub enum Failure {
     /// 呼び出し側はこれを見たら同じアプリ名で探し直すとよい。
     WindowGone,
     FocusFailed,
-    Inject(String),
+    Inject(InjectError),
 }
 
-impl fmt::Display for Failure {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Failure {
+    /// 画面へ渡す種類。表示文は `ui/i18n/` の辞書（`err.<種類>`）で作る
+    pub fn kind(&self) -> &'static str {
         match self {
-            Failure::NoTarget => write!(f, "対象ウィンドウが未選択です"),
-            Failure::WindowGone => write!(f, "対象ウィンドウが見つかりません"),
-            Failure::FocusFailed => write!(f, "対象を前面にできません"),
-            Failure::Inject(e) => write!(f, "{e}"),
+            Failure::NoTarget => "no_target",
+            Failure::WindowGone => "window_gone",
+            Failure::FocusFailed => "focus_failed",
+            Failure::Inject(e) => e.kind(),
+        }
+    }
+
+    /// 訳さない事実（OS のエラー文・キー名）
+    pub fn detail(&self) -> Option<&str> {
+        match self {
+            Failure::Inject(e) => e.detail(),
+            _ => None,
         }
     }
 }

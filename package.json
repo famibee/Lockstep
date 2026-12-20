@@ -8,6 +8,8 @@
     "dev": "tauri dev",
     "build": "tauri build",
     "build:mac-universal": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri build --target universal-apple-darwin",
+    "test": "node scripts/check-i18n.mjs",
+    "review:csv": "node scripts/export-review-csv.mjs",
     "tauri": "tauri"
   },
   "devDependencies": {
