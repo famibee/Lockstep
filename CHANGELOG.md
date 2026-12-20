@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/famibee/Lockstep/compare/0.2.1...0.3.0) (2026-12-20)
+
+
+### Features
+
+* **ui:** GUI を多言語化（日本語・英語・スペイン語・中国語（簡体・繁体）・アラビア語・ヒンディー語・韓国語・フランス語・ポルトガル語（ブラジル）） ([5130997](https://github.com/famibee/Lockstep/commit/5130997b7c06568192e3192408d33090da4e7c63))
+
 ## [0.2.1](https://github.com/famibee/Lockstep/compare/0.2.0...0.2.1) (2026-12-16)
 
 
